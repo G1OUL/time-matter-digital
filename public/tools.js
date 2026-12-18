@@ -1,0 +1,89 @@
+function calculate(p, rate, n) {
+  const r = rate / 1200;
+  return r ? (p * r) / -Math.expm1(-n * Math.log1p(r)) : p / n;
+}
+if (typeof document === "undefined") globalThis.calculate = calculate;
+else {
+  const calc = document.querySelector("#calc");
+  const money = (v) =>
+    v.toLocaleString("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 2,
+    });
+  if (calc) {
+    const el = calc.elements,
+      out = calc.querySelector("output"),
+      note = document.querySelector("#estimateText");
+    calc.onsubmit = (event) => event.preventDefault();
+    calc.oninput = () => {
+      const val = (k) => +el[k].value;
+      const valid = (k) => el[k].checkValidity();
+      const p = val("amount"),
+        n = val("term") * (el.unit.value === "Years" ? 12 : 1);
+      const explain = document.querySelector("#explain");
+      explain.hidden = true;
+      note.textContent =
+        "Enter income, employment and obligations, including zero if applicable. Indicative only.";
+      if (!["amount", "term", "rate"].every(valid) || n > 600) {
+        out.textContent =
+          "Enter a positive amount, annual rate (0–100%) and up to 600 months.";
+        return;
+      }
+      const emi = calculate(p, val("rate"), n),
+        total = emi * n;
+      out.innerHTML =
+        "<small>MONTHLY EMI</small><strong>" +
+        money(emi) +
+        "</strong>Principal " +
+        money(p) +
+        " · Interest " +
+        money(total - p) +
+        '<progress max="' +
+        total +
+        '" value="' +
+        p +
+        '" aria-label="Principal share"></progress>Total repayment ' +
+        money(total);
+      const missing = ["income", "debt", "score"].filter(
+        (k) => !valid(k) || !el[k].value,
+      );
+      if (!el.job.selectedIndex) missing.push("employment");
+      if (missing.length && missing.some((x) => x !== "score")) {
+        note.textContent = "Missing or invalid — " + missing.join(", ");
+        return;
+      }
+      const pay = emi + val("debt"),
+        balance = val("income") - pay;
+      explain.hidden = false;
+      explain.querySelector("input").value =
+        "Explain affordability for " +
+        el.product.selectedOptions[0].text +
+        ". Payments " +
+        (balance < 0 ? "exceed" : "do not exceed") +
+        " income. Explain DTI, expenses and tenure.";
+      note.textContent =
+        "Payments including existing debt use " +
+        ((100 * pay) / val("income")).toFixed(1) +
+        "% of income. " +
+        (balance < 0 ? "Shortfall " : "Remaining before living costs ") +
+        money(Math.abs(balance)) +
+        ". Higher income or smaller payments reduce this ratio. Explore " +
+        el.product.selectedOptions[0].text +
+        (el.job.selectedIndex === 2 ? " or business funding" : "") +
+        ". " +
+        (missing.length
+          ? "Credit score omitted. "
+          : "Score is self-reported and excluded. ") +
+        "Illustration only. No bureau access or credit decision.";
+    };
+  }
+  if (calc && location.hash === "#estimate")
+    document.querySelector("#estimate").open = true;
+  for (const form of document.forms)
+    if (form.method === "post")
+      form.addEventListener(
+        "submit",
+        () => (form.querySelector("button").textContent = "Working…"),
+      );
+}
