@@ -91,6 +91,10 @@ createServer(async (req, res) => {
     const mime = new Map([
       ...assets.map((name) => [name, "image/jpeg"]),
       ["logo.jpg", "image/jpeg"],
+      ["icon-192.png", "image/png"],
+      ["icon-512.png", "image/png"],
+      ["app.webmanifest", "application/manifest+json"],
+      ["sw.js", "text/javascript"],
       ["style.css", "text/css"],
       ["tools.js", "text/javascript"],
     ]);

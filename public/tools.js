@@ -4,11 +4,32 @@ function calculate(p, rate, n) {
 }
 if (typeof document === "undefined") globalThis.calculate = calculate;
 else {
+  if ("serviceWorker" in navigator && /^(https?:)$/.test(location.protocol)) {
+    navigator.serviceWorker
+      .register("./sw.js")
+      .catch(() => console.warn("Offline mode unavailable"));
+  }
+  const install = document.querySelector("#installApp");
+  if (install) {
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      install.hidden = false;
+      install.onclick = async () => {
+        install.hidden = true;
+        await event.prompt();
+      };
+    });
+    window.addEventListener("appinstalled", () => (install.hidden = true));
+  }
   const menu = document.querySelector(".menuToggle");
   if (menu) {
     const header = menu.closest("header");
     const setOpen = (open) => menu.setAttribute("aria-expanded", String(open));
     header.classList.add("enhanced");
+    matchMedia("(max-width:960px)").addEventListener("change", () =>
+      setOpen(false),
+    );
+    window.addEventListener("pageshow", () => setOpen(false));
     menu.addEventListener("click", () =>
       setOpen(menu.getAttribute("aria-expanded") !== "true"),
     );
@@ -46,6 +67,10 @@ else {
     const el = calc.elements,
       out = calc.querySelector("output"),
       note = document.querySelector("#estimateText");
+    const estimate = document.querySelector("#estimate");
+    if (estimate.hidden)
+      for (const input of estimate.querySelectorAll("input,select"))
+        input.disabled = true;
     calc.onsubmit = (event) => event.preventDefault();
     calc.oninput = () => {
       const val = (k) => +el[k].value;
@@ -76,6 +101,7 @@ else {
         p +
         '" aria-label="Principal share"></progress>Total repayment ' +
         money(total);
+      if (estimate.hidden) return;
       const missing = ["income", "debt", "score"].filter(
         (k) => !valid(k) || !el[k].value,
       );
@@ -86,7 +112,7 @@ else {
       }
       const pay = emi + val("debt"),
         balance = val("income") - pay;
-      explain.hidden = false;
+      explain.hidden = !explain.querySelector("form");
       explain.querySelector("input").value =
         "Explain affordability for " +
         el.product.selectedOptions[0].text +
@@ -109,12 +135,17 @@ else {
         "Illustration only. No bureau access or credit decision.";
     };
   }
+  window.addEventListener("pageshow", () => {
+    for (const b of document.querySelectorAll("button[data-label]"))
+      b.textContent = b.dataset.label;
+  });
   if (calc && location.hash === "#estimate")
     document.querySelector("#estimate").open = true;
   for (const form of document.forms)
     if (form.method === "post")
-      form.addEventListener(
-        "submit",
-        () => (form.querySelector("button").textContent = "Working…"),
-      );
+      form.addEventListener("submit", () => {
+        const button = form.querySelector("button");
+        button.dataset.label = button.textContent;
+        button.textContent = "Working…";
+      });
 }

@@ -164,6 +164,7 @@ select {
   border: 1px solid #9baa9e;
   border-radius: 6px;
   font: inherit;
+  font-size: max(16px, 1rem);
   color: inherit;
   background: #fff;
   margin-top: 5px;
@@ -591,5 +592,130 @@ footer small {
   }
   nav a {
     padding: 10px 6px;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+a,
+button,
+label,
+input,
+summary,
+select {
+  touch-action: manipulation;
+}
+[hidden] {
+  display: none !important;
+}
+:where(input, select, button, summary, a) {
+  scroll-margin-block: 1.5rem;
+}
+main,
+form,
+article,
+section,
+details,
+label,
+fieldset,
+output,
+figure,
+header > *,
+.grid > *,
+.row > *,
+.hero > *,
+.planner > * {
+  min-width: 0;
+}
+button,
+.btn,
+img,
+input,
+select {
+  max-width: 100%;
+}
+button,
+.btn {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.office {
+  aspect-ratio: 1600/2133;
+}
+output {
+  font-variant-numeric: tabular-nums;
+}
+output strong {
+  font-size: clamp(26px, 4vw, 40px);
+  line-height: 1.15;
+}
+@media (max-width: 960px) and (scripting: enabled) {
+  .menuToggle[aria-expanded="false"] + nav {
+    display: none;
+  }
+  header .menuToggle {
+    display: inline-flex;
+  }
+}
+@media (max-width: 960px) {
+  header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  header nav {
+    grid-column: 1/-1;
+  }
+  header > a:first-child {
+    min-width: 0;
+    margin: 0;
+  }
+  header > a:first-child img {
+    object-position: left;
+  }
+  header > .btn {
+    max-width: 36vw;
+  }
+  header .menuToggle {
+    min-width: 66px;
+  }
+  .office {
+    aspect-ratio: 4/3;
+  }
+  .planner article {
+    width: 100%;
+  }
+}
+@media (max-width: 420px) {
+  .hero:not(.contact) h1 {
+    font-size: clamp(30px, 9.7vw, 40px);
+  }
+  .hero > div > a {
+    margin-block: 4px;
+  }
+  .hero > div > .btn {
+    padding-inline: 12px;
+  }
+  footer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 300px) {
+  header {
+    grid-template-columns: 1fr auto;
+  }
+  header > .btn {
+    display: none;
+  }
+  .row,
+  footer,
+  header nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (display-mode: standalone) {
+  footer {
+    padding-bottom: calc(26px + env(safe-area-inset-bottom));
   }
 }
