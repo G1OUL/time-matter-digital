@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = "time-matter:" + scope + ":";
-const version = prefix + "app3";
+const version = prefix + "web4";
 const pages = [
   "index",
   "about",
@@ -12,9 +12,8 @@ const pages = [
 ].map((name) => name + ".html");
 const resources = [
   ...pages,
-  "tools.js?v=app3",
+  "tools.js?v=4",
   "style.css?v=app3",
-  "app.webmanifest",
   "icon-192.png",
   "icon-512.png",
   "logo.jpg",

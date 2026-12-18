@@ -9,18 +9,7 @@ else {
       .register("./sw.js")
       .catch(() => console.warn("Offline mode unavailable"));
   }
-  const install = document.querySelector("#installApp");
-  if (install) {
-    window.addEventListener("beforeinstallprompt", (event) => {
-      event.preventDefault();
-      install.hidden = false;
-      install.onclick = async () => {
-        install.hidden = true;
-        await event.prompt();
-      };
-    });
-    window.addEventListener("appinstalled", () => (install.hidden = true));
-  }
+  window.addEventListener("beforeinstallprompt", (event) => event.preventDefault());
   const menu = document.querySelector(".menuToggle");
   if (menu) {
     const header = menu.closest("header");
