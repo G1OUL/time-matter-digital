@@ -4,6 +4,37 @@ function calculate(p, rate, n) {
 }
 if (typeof document === "undefined") globalThis.calculate = calculate;
 else {
+  const menu = document.querySelector(".menuToggle");
+  if (menu) {
+    const header = menu.closest("header");
+    const setOpen = (open) => menu.setAttribute("aria-expanded", String(open));
+    header.classList.add("enhanced");
+    menu.addEventListener("click", () =>
+      setOpen(menu.getAttribute("aria-expanded") !== "true"),
+    );
+    document.addEventListener("keydown", (event) => {
+      if (
+        event.key === "Escape" &&
+        menu.getAttribute("aria-expanded") === "true"
+      ) {
+        setOpen(false);
+        menu.focus();
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (!header.contains(event.target) || event.target.closest("a"))
+        setOpen(false);
+    });
+    header.addEventListener("focusout", (event) => {
+      if (event.relatedTarget && !header.contains(event.relatedTarget))
+        setOpen(false);
+    });
+  }
+  for (const image of document.querySelectorAll(".servicePhoto")) {
+    const hideBrokenPhoto = () => (image.hidden = true);
+    image.addEventListener("error", hideBrokenPhoto);
+    if (image.complete && !image.naturalWidth) hideBrokenPhoto();
+  }
   const calc = document.querySelector("#calc");
   const money = (v) =>
     v.toLocaleString("en-IN", {
